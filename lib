@@ -1,0 +1,113 @@
+CREATE DATABASE library_db;
+USE library_db;
+
+CREATE TABLE members (
+    member_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) ,
+    email VARCHAR(100) UNIQUE,
+    join_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    phone VARCHAR(15)
+);
+
+select * from members;
+
+INSERT INTO members (name,email,phone,join_date) VALUES
+('Akash','akash@gmail.com','9876543210','2024-01-01'),
+('praveen','praveen@gmail.com','9876500000','2024-01-10'),
+('guru','guru@gmail.com','9876511111','2024-02-05'),
+('inba','inba@gmail.com','9876522222','2024-03-12'),
+('Sneha','sneha@gmail.com','9876533333','2024-04-01');
+
+CREATE TABLE books (
+    book_id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(150) ,
+    author VARCHAR(100),
+    publisher VARCHAR(100),
+    total_copies INT ,
+    available_copies INT NOT NULL
+);
+select * from books;
+INSERT INTO books (title,author,publisher,total_copies,available_copies) VALUES
+('Database Management System','Navathe','Pearson',10,10),
+('Java Programming','Herbert Schildt','McGraw Hill',8,8),
+('Python Programming','Guido Van Rossum','OReilly',12,12),
+('Operating System','Galvin','Wiley',6,6),
+('Computer Networks','Tanenbaum','Pearson',7,7),
+('Data Structures','Mark Allen Weiss','Pearson',9,9);
+
+CREATE TABLE issues (
+    issue_id INT AUTO_INCREMENT PRIMARY KEY,
+    member_id INT,
+    book_id INT,
+    issue_date DATE,
+    return_date DATE,
+    fine DECIMAL(8,2) DEFAULT 0,
+    status VARCHAR(20),
+
+    FOREIGN KEY (member_id) REFERENCES members(member_id),
+    FOREIGN KEY (book_id) REFERENCES books(book_id)
+);
+INSERT INTO issues (member_id,book_id,issue_date,status) VALUES
+(1,1,'2024-05-01','Issued'),
+(2,2,'2024-05-03','Issued'),
+(3,3,'2024-05-05','Returned'),
+(4,4,'2024-05-07','Issued'),
+(5,5,'2024-05-10','Returned');
+
+select * from issues;
+
+
+
+
+UPDATE books SET available_copies = 10 WHERE book_id = 1;
+SELECT * FROM books;
+SELECT * FROM members;
+
+SELECT * FROM issues;
+select avg(available_copies)from books;
+select avg(available_copies) as avg from books;
+
+SELECT
+members.name,
+
+issues.issue_date,
+issues.status
+FROM issues
+JOIN members ON issues.member_id = members.member_id
+;
+
+CREATE VIEW library_report AS
+SELECT
+members.name,
+books.title,
+issues.issue_date,
+issues.return_date,
+issues.status
+FROM issues
+JOIN members ON issues.member_id = members.member_id
+JOIN books ON issues.book_id = books.book_id;
+
+
+SELECT * FROM library_report;
+
+DELIMITER $$
+
+CREATE PROCEDURE issue_book(
+IN mem_id INT,
+IN bk_id INT
+)
+BEGIN
+
+INSERT INTO issues(member_id,book_id,issue_date,status)
+VALUES(mem_id,bk_id,CURDATE(),'Issued');
+
+UPDATE books
+SET available_copies = available_copies - 1
+WHERE book_id = bk_id;
+
+END $$
+
+DELIMITER ;
+
+CALL issue_book(1,3);
+
